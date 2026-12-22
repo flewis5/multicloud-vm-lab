@@ -4,7 +4,7 @@ An interactive, hands-on guide to deploying virtual machines on **Microsoft Azur
 
 Open `index.html` in any browser. It is a single self-contained page: no install, no account, nothing to build.
 
-**Live demo:** once GitHub Pages is switched on for this repository (see below), the lab is at `https://flewis5.github.io/multicloud-vm-lab/`.
+**Live:** [flewis5.github.io/multicloud-vm-lab](https://flewis5.github.io/multicloud-vm-lab/)
 
 ## What is inside
 

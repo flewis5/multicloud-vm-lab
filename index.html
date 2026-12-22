@@ -5008,11 +5008,24 @@ function hbMarkdown() {
 }
 const hbCell = (c, i, s) => { const v = loc(c); if (s && s.code === i) return `<code class="hbcode">${esc(v)}</code> <button class="linkb" data-a="copy" data-c="${esc(v)}" aria-label="Copy the command">${icon('copy')} Copy</button>`; return i === 0 ? '<b>' + esc(v) + '</b>' : /^https:\/\/[^\s]+$/.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v); };
 const hbTable = (s, rows) => `<div class="scroll"><table class="hbt"><thead><tr>${s.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${esc(s.cols[i])}">${hbCell(c, i, s)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-function hbDownload() {
-  const md = hbMarkdown(); const name = XH.file(hbScope());
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Downloading ' + name); }
-  catch (e) { copyText(md); }
+// Saving a file: inside the Claude artifact viewer the page asks for the downloads capability; opened on its own
+// (GitHub Pages, a local file) it uses a normal download link. Where neither works, the Download button is hidden.
+const xTop = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
+let xDLcap = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { if (d) { xDLcap = d; if (S.tab === 'handbook') render(); } }).catch(() => { }); } catch (e) { }
+const xCanSave = name => (!!xDLcap && /\.(md|txt|json|csv)$/i.test(name)) || xTop;
+function xSave(name, text) {
+  if (xDLcap && /\.(md|txt|json|csv)$/i.test(name)) {
+    xDLcap.save({ filename: name, data: text }).then(r => { if (r && r.status === 'saved') toast('Saved ' + name); }).catch(e => {
+      const c = e && e.code; if (c === 'declined') return;
+      toast(c === 'rate_limited' ? 'A save is already waiting for you. Try again in a moment.' : 'That file could not be saved. Use Copy all.');
+    });
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Downloading ' + name); }
+  catch (e) { copyText(text); }
 }
+function hbDownload() { xSave(XH.file(hbScope()), hbMarkdown()); }
 VIEWS.handbook = () => {
   const H = hbS(); const c = hbScope(); const secs = hbSecs(); if (S.done && typeof S.done === 'object' && !S.done['handbook:' + c]) S.done['handbook:' + c] = 1; const q = H.q || ''; const found = hbMatches(q); const sec = secs.find(x => x.id === H.sec) || null;
   const rel = q && XH.related ? XH.related(q) : []; const relN = rel.reduce((n, g) => n + g.items.length, 0);
@@ -5020,7 +5033,7 @@ VIEWS.handbook = () => {
   const scopeBar = XH.scopes ? `<div class="seg" role="group" aria-label="${esc(XH.scopeLabel || 'Handbook')}" style="margin-bottom:12px">${XH.scopes.map(([k, l]) => `<button class="${c === k ? 'on' : ''}" data-a="hbScope" data-k="${k}" aria-pressed="${c === k}">${esc(l)}</button>`).join('')}</div>` : '';
   return `<div class="page xadd">
     <div class="bhead"><div><h1>${esc(XH.title(c))}</h1><p class="sub">${esc(XH.sub(c))} Search everything at once.</p></div>
-      <div class="row"><button class="b sm" data-a="hbDl">Download</button><button class="b sm" data-a="hbCopy">${icon('copy')} Copy all</button></div></div>
+      <div class="row">${xCanSave(XH.file(c)) ? '<button class="b sm" data-a="hbDl">Download</button>' : ''}<button class="b sm" data-a="hbCopy">${icon('copy')} Copy all</button></div></div>
     ${scopeBar}
     <div class="hbsearch">${icon('search')}<input id="hbQ" type="search" value="${esc(q)}" placeholder="${esc(XH.placeholder || 'Search: an error code, a command, a port, a term...')}" aria-label="Search the handbook" autocomplete="off" spellcheck="false">${q ? '<button class="b sm ghost" data-a="hbClear">Clear</button>' : ''}</div>
     ${found ? `<p class="small muted" aria-live="polite">${total} result${total === 1 ? '' : 's'} for "${esc(q)}"</p>${found.map(x => `<section class="block"><h2>${esc(x.s.t)}</h2>${hbTable(x.s, x.rows)}</section>`).join('')}
