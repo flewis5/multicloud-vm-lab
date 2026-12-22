@@ -1,0 +1,14 @@
+Copyright (c) 2026 Pitch & Create Limited, trading as 8/24 Elite IT Services.
+All rights reserved.
+
+You may view this repository and run the lab and scripts for your own learning.
+No other licence is granted. You may not copy, modify, redistribute, sublicense,
+rebrand or sell any part of it, including the lab page, the scripts and the
+documentation, without written permission from Pitch & Create Limited.
+
+The deployment scripts create billable cloud resources. They are provided "as is",
+without warranty of any kind. You are responsible for any charges they cause and
+for removing what they create.
+
+Microsoft, Azure, Google Cloud, Amazon Web Services, AWS and NVIDIA are trademarks
+of their respective owners. This project is not affiliated with or endorsed by them.

@@ -1,0 +1,16 @@
+# Never commit private keys or the deploy scripts' state files
+*.pem
+*.ppk
+*.key
+id_rsa*
+id_ed25519*
+.azure-*.env
+.gcp-*.env
+.aws-*.env
+.env
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
